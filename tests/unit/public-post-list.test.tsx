@@ -2,13 +2,13 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { POST_PAGE_SIZE, parsePostFilters, postListHref, readPublicPosts } from "@/features/posts/public-list";
 import { SearchShell } from "@/components/search-shell";
-const mocks = vi.hoisted(() => ({ client: vi.fn(), from: vi.fn(), select: vi.fn(), eq: vi.fn(), is: vi.fn(), or: vi.fn(), order: vi.fn(), range: vi.fn() }));
+const mocks = vi.hoisted(() => ({ client: vi.fn(), from: vi.fn(), select: vi.fn(), eq: vi.fn(), in: vi.fn(), is: vi.fn(), or: vi.fn(), order: vi.fn(), range: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: mocks.client }));
 const row = { id: "12345678-1234-4234-8234-123456789abc", type: "lost", title: "Ví đỏ", category: "Ví", color: "Đỏ", location: "Thư viện", created_at: "2026-10-01T01:00:00Z", moderation: "published", deleted_at: null };
 const filters = { q: "", type: "all" as const, category: "", sort: "newest" as const, page: 1 };
 beforeEach(() => {
   vi.resetAllMocks(); mocks.client.mockResolvedValue({ from: mocks.from });
-  for (const name of ["from", "select", "eq", "is", "or", "order"] as const) mocks[name].mockReturnValue(mocks);
+  for (const name of ["from", "select", "eq", "in", "is", "or", "order"] as const) mocks[name].mockReturnValue(mocks);
   mocks.range.mockResolvedValue({ data: [row], count: 1, error: null });
 });
 it("defaults filters and trims Vietnamese search", () => {
@@ -28,7 +28,7 @@ it("queries only published undeleted rows even with an authenticated session", a
 });
 it("applies type/category, reverse order and offset to the real query", async () => {
   await readPublicPosts({ ...filters, type: "found", category: "Khác", sort: "oldest", page: 3 });
-  expect(mocks.eq).toHaveBeenCalledWith("type", "found"); expect(mocks.eq).toHaveBeenCalledWith("category", "Khác");
+  expect(mocks.eq).toHaveBeenCalledWith("type", "found"); expect(mocks.in).toHaveBeenCalledWith("category", ["Khác", "other"]);
   expect(mocks.range).toHaveBeenCalledWith(40, 59);
   expect(mocks.order).toHaveBeenCalledWith("id", { ascending: true });
 });
