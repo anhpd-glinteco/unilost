@@ -1,3 +1,4 @@
+import { postCategoryLabel } from "@/lib/post-category";
 import { StatusHistory } from "@/features/posts/status-history";
 import { getAccount } from "@/lib/auth/account";
 import { Suspense } from "react";
@@ -38,7 +39,7 @@ export default async function PostDetail({ params }: { params: Promise<{ id: str
           <div className="mt-6 space-y-3 text-sm text-[#5f746d]">
             <p className="flex items-start gap-3"><MapPin size={18} className="shrink-0" />{result.post.location}</p>
             <p>Ngày xảy ra: <time dateTime={result.post.occurred_at}>{result.post.occurred_at.split("-").reverse().join("/")}</time></p>
-            <p>Danh mục: {result.post.category} · Màu sắc: {result.post.color}</p>
+            <p>Danh mục: {postCategoryLabel(result.post.category)} · Màu sắc: {result.post.color}</p>
             <p>Trạng thái: {statuses[result.post.status]}</p>
             <p>Kiểm duyệt: {moderationLabels[result.post.moderation]}</p>
           </div>

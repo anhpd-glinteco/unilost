@@ -41,7 +41,8 @@ export async function readPublicPosts(filters: PostFilters): Promise<PublicPostL
     let query = client.from("posts").select("id,type,title,category,color,location,created_at,moderation,deleted_at", { count: "exact" })
       .eq("moderation", "published").is("deleted_at", null);
     if (input.type !== "all") query = query.eq("type", input.type);
-    if (input.category) query = query.eq("category", input.category);
+    if (input.category === "Khác" || input.category === "other") query = query.in("category", ["Khác", "other"]);
+    else if (input.category) query = query.eq("category", input.category);
     if (input.q) {
       // Quote PostgREST operands and escape LIKE wildcards so user text stays literal.
       const like = `%${input.q.replace(/\\/g, "\\\\").replace(/[%_]/g, "\\$&")}%`;
