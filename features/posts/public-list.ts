@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { foldVietnameseSearch } from "@/lib/vietnamese-search";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const POST_PAGE_SIZE = 20;
@@ -45,9 +46,10 @@ export async function readPublicPosts(filters: PostFilters): Promise<PublicPostL
     else if (input.category) query = query.eq("category", input.category);
     if (input.q) {
       // Quote PostgREST operands and escape LIKE wildcards so user text stays literal.
-      const like = `%${input.q.replace(/\\/g, "\\\\").replace(/[%_]/g, "\\$&")}%`;
+      const keyword = foldVietnameseSearch(input.q) || input.q;
+      const like = `%${keyword.replace(/\\/g, "\\\\").replace(/[%_]/g, "\\$&")}%`;
       const pattern = like.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-      query = query.or(["title", "description", "location"].map(column => `${column}.ilike."${pattern}"`).join(","));
+      query = query.or(["search_title", "search_description", "search_location"].map(column => `${column}.ilike."${pattern}"`).join(","));
     }
     const ascending = input.sort === "oldest";
     const first = (input.page - 1) * POST_PAGE_SIZE;

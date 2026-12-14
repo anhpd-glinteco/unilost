@@ -15,6 +15,13 @@
 - Kiểm tra phiên/đăng xuất tại `/auth/login`. Server chỉ nhận user từ `getUser()` của Supabase; các header ChatGPT không cấp quyền nghiệp vụ. Logout thu hồi phiên hiện tại (`scope: local`). Header tài khoản và guard các trang nghiệp vụ sẽ nối ở A1b.
 - `proxy.ts` refresh token trước khi render và trả cookie mới; callback và phản hồi có phiên không được cache công khai. Browser và server dùng cùng cookie; cookie có `Secure` trong production. Tham khảo [hướng dẫn SSR chính thức](https://supabase.com/docs/guides/auth/server-side/creating-a-client).
 
+### Tìm kiếm tiếng Việt (migration 0013)
+
+- Áp dụng migration 0013 trước khi phát hành Worker mới. Bản Worker cũ vẫn dùng được sau migration.
+- Xác nhận role đọc danh sách của dự án có quyền đọc ba cột tìm kiếm dẫn xuất; các policy RLS hiện tại vẫn giữ nguyên. Không cấp quyền đọc dòng mới và không dùng service key cho truy vấn public.
+- Kiểm tra từ khóa `vi xanh` và `ví xanh` trả cùng nhóm tin phù hợp, bao gồm khi kết hợp loại/danh mục. Xác nhận nội dung gốc vẫn hiện có dấu.
+- Migration thêm ba cột stored và cần khóa bảng trong lúc điền dữ liệu cũ. Với bảng lớn, đo thời gian trên bản sao và chọn thời điểm phù hợp; không gộp thay đổi này vào các xét duyệt ảnh hoặc SMTP.
+
 ## 2. Cấu hình Cloudflare Workers
 
 1. Kết nối repository với Cloudflare Workers (Workers Builds) và chọn nhánh production.

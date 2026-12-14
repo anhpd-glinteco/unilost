@@ -35,8 +35,18 @@ it("applies type/category, reverse order and offset to the real query", async ()
 it("quotes grammar and LIKE wildcards in keyword operands", async () => {
   await readPublicPosts({ ...filters, q: 'a%,b_(c)"d' });
   const grammar = mocks.or.mock.calls[0][0] as string;
-  expect(grammar).toContain('title.ilike."'); expect(grammar).toContain('description.ilike."'); expect(grammar).toContain('location.ilike."');
+  expect(grammar).toContain('search_title.ilike."'); expect(grammar).toContain('search_description.ilike."'); expect(grammar).toContain('search_location.ilike."');
   expect(grammar).toContain('\\\\%'); expect(grammar).toContain('\\\\_'); expect(grammar).toContain('\\"');
+});
+it.each(["Ví ĐỎ", "Vi\u0301 Đo\u0309", "Vi DO"])("folds both Vietnamese accents and Đ without changing filters for %s", async q => {
+  await readPublicPosts({ ...filters, q, type: "found", category: "Khác" });
+  expect(mocks.or.mock.calls[0][0]).toContain('search_title.ilike."%vi do%"');
+  expect(mocks.eq).toHaveBeenCalledWith("type", "found");
+  expect(mocks.in).toHaveBeenCalledWith("category", ["Khác", "other"]);
+});
+it("does not turn a combining-mark-only query into an unfiltered search", async () => {
+  await readPublicPosts({ ...filters, q: "\u0301" });
+  expect(mocks.or.mock.calls[0][0]).not.toContain('"%%"');
 });
 it.each([null, { ...row, moderation: "hidden" }, { ...row, deleted_at: "2026-10-02T00:00:00Z" }, { ...row, id: "demo" }])("fails closed for malformed/private result %j", async data => {
   mocks.range.mockResolvedValue({ data: data ? [data] : null, count: 1, error: null });
