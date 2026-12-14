@@ -15,7 +15,7 @@ export async function sendLoginLink(email: string, origin: string, returnTo: str
   try {
     const { error } = await supabase.auth.signInWithOtp({
       email: parsed.data,
-      options: { emailRedirectTo: callback.toString(), ...(name?.success ? { data: { full_name: name.data } } : {}) },
+      options: { shouldCreateUser: fullName !== undefined, emailRedirectTo: callback.toString(), ...(name?.success ? { data: { full_name: name.data } } : {}) },
     });
     if (!error) return;
   } catch {
