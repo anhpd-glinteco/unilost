@@ -16,7 +16,7 @@ describe("sendLoginLink", () => {
     await sendLoginLink(" member@example.test ", "https://unilost.test", "/dashboard", " Nguyễn Minh Anh ");
     expect(auth.signInWithOtp).toHaveBeenCalledWith({
       email: "member@example.test",
-      options: { emailRedirectTo: "https://unilost.test/auth/callback?next=%2Fdashboard", data: { full_name: "Nguyễn Minh Anh" } },
+      options: { shouldCreateUser: true, emailRedirectTo: "https://unilost.test/auth/callback?next=%2Fdashboard", data: { full_name: "Nguyễn Minh Anh" } },
     });
   });
 
@@ -52,7 +52,7 @@ describe("sendLoginLink", () => {
     await sendLoginLink(" member@example.test ", "https://unilost.test", next);
     expect(auth.signInWithOtp).toHaveBeenCalledWith({
       email: "member@example.test",
-      options: { emailRedirectTo: `https://unilost.test/auth/callback?next=${encodeURIComponent(next === "/dashboard" ? next : "/")}` },
+      options: { shouldCreateUser: false, emailRedirectTo: `https://unilost.test/auth/callback?next=${encodeURIComponent(next === "/dashboard" ? next : "/")}` },
     });
   });
 
